@@ -107,6 +107,17 @@ svg text{font-family:var(--f-body)}
 .set-intro{color:var(--muted);margin:4px 0 10px}
 .plain{background:var(--sun);color:var(--ink);border-radius:8px;padding:8px 12px;margin:6px 0 12px;max-width:70ch}
 .plain b{font-family:var(--f-display)}
+/* Übungsmaschine: unbegrenzt neue Aufgaben */
+.mehr{margin-top:34px;border:2px solid var(--blue);border-radius:10px;padding:14px 16px;background:var(--card)}
+.mehr-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.mehr-h h3{margin:0}
+.mehr-h p{margin:4px 0 0;color:var(--muted);max-width:60ch}
+.mehr-ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lvl-pick{display:inline-flex;border:1.5px solid var(--blue);border-radius:8px;overflow:hidden}
+.lvl-pick button{font:600 .9rem var(--f-display);background:transparent;color:var(--blue);border:none;padding:8px 12px;cursor:pointer}
+.lvl-pick button[aria-pressed="true"]{background:var(--blue);color:var(--paper)}
+.serie{font:700 .95rem var(--f-display);color:var(--ok);min-height:1.3em;margin-top:8px}
+.mehr .grid{margin-top:12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .grid.wide{grid-template-columns:1fr}
 .task{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
@@ -934,12 +945,12 @@ function finish(c,r,ins,fb,fin){
   if(c._tries>=2) html+='<div class="sol"><button class="link" type="button">Lösung zeigen</button></div>';
   fb.innerHTML=html; wrapWords(fb);
   const sb=fb.querySelector('.sol .link');
-  if(sb) sb.addEventListener('click',()=>{ fb.querySelector('.sol').innerHTML=`Lösung: <b>${solHtml(c)}</b>. Schreibe sie ab und überlege, wie man darauf kommt.`; if(store[c.id]!=='ok'){ store[c.id]='seen'; save(); } });
+  if(sb) sb.addEventListener('click',()=>{ fb.querySelector('.sol').innerHTML=`Lösung: <b>${solHtml(c)}</b>. Schreibe sie ab und überlege, wie man darauf kommt.`; if(store[c.id]!=='ok' && !isExtra(c)){ store[c.id]='seen'; save(); } });
 }
-function win(c){ store[c.id]='ok'; save(); refresh(c); progress(); }
+function win(c){ if(isExtra(c)){ extraWin(c); return; } store[c.id]='ok'; save(); refresh(c); progress(); }
 function refresh(c){ PARTS[c.id].box.classList.toggle('ok',store[c.id]==='ok'); }
 function progress(){
-  const ids=Object.keys(PARTS);
+  const ids=Object.keys(PARTS).filter(id=>!id.startsWith('x-'));
   document.querySelectorAll('.tab').forEach(t=>{ const mine=ids.filter(id=>pageOf[id]===t.dataset.tab); const ok=mine.filter(id=>store[id]==='ok').length;
     t.querySelector('.n').textContent=mine.length?`${ok}/${mine.length}`:''; t.classList.toggle('done',mine.length>0&&ok===mine.length); });
   const all=ids.filter(id=>store[id]==='ok').length;
@@ -1093,6 +1104,104 @@ document.getElementById('pm-demo3').innerHTML=pieSvg(4,4,{size:100})+pieSvg(3,4,
     document.getElementById('hf-txt').innerHTML=`<div>${fr(a,b)} = ${fr(k,100)}</div><div>= ${decFmt(k/100)}</div><div>= ${k} %</div>`; }
   S.onchange=up; up(); })();
 
+/* ---------- Übungsmaschine: neue Zufallsaufgaben je Station ----------
+   Nutzt dieselben Aufgabentypen wie die festen Übungen, also auch dieselben
+   Tipps und Fehlererkennungen. Zählt nicht zum Fortschritt, wird nicht gespeichert. */
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pk=a=>a[Math.floor(Math.random()*a.length)];
+const properFrac=(dens)=>{ const n=pk(dens); return [ri(1,n-1),n]; };
+const GEN={
+  bruch(l){ const out=[];
+    for(let i=0;i<2;i++){ const n=ri(2,l===1?6:l===2?10:12); out.push({k:'pick',shape:pk(['pie','bar']),p:[ri(1,n-1),n]}); }
+    for(let i=0;i<2;i++){ const d=pk(l===1?[2,3,4]:[2,3,4,5,6]), mul=l===1?1:pk(l===2?[1,2]:[2,3]); const m=d*mul;
+      if(m>12){ i--; continue; } out.push({k:'color',shape:m<=8&&Math.random()<.5?'pie':'bar',m,t:[ri(1,d-1),d]}); }
+    return out; },
+  anteil(l){ const out=[]; const units=['','€','kg','m','Schüler'];
+    for(let i=0;i<4;i++){ const n=pk(l===1?[2,3,4,5,10]:[3,4,5,6,8,10,12]); const z=l===1?(i<2?1:ri(1,n-1)):ri(2,n-1);
+      if(gcd(z,n)>1&&l>1){ i--; continue; }
+      const one=ri(l===1?2:3,l===3?25:12); const u=pk(units);
+      out.push({k:'part',a:[z,n],of:one*n,unit:u==='Schüler'?'':u}); }
+    return out; },
+  kuerzen(l){ const out=[]; const base=()=>{ for(;;){ const f=properFrac([2,3,4,5,6,7,8,9]); if(gcd(f[0],f[1])===1) return f; } };
+    const a=base(); out.push({k:'frac',op:'ext',a,f:ri(2,l===1?4:7)});
+    const b=base(), g=ri(2,l===1?4:8); out.push(Math.random()<.5?{k:'fill',a:b,given:'d',val:b[1]*g}:{k:'fill',a:b,given:'n',val:b[0]*g});
+    for(let i=0;i<2;i++){ const c=base(), k=l===1?pk([2,3,5]):l===2?ri(2,9):pk([6,8,12,15]); out.push({k:'frac',op:'red',a:[c[0]*k,c[1]*k]}); }
+    return out; },
+  vergleich(l){ const out=[];
+    for(let i=0;i<4;i++){ let a,b;
+      const t=l===1?pk(['nenner','zaehler']):l===2?pk(['nenner','zaehler','mix']):pk(['mix','mix','gleich']);
+      if(t==='nenner'){ const n=ri(3,12); let x=ri(1,n-1),y=ri(1,n-1); if(x===y) y=x===1?2:x-1; a=[x,n]; b=[y,n]; }
+      else if(t==='zaehler'){ const z=ri(1,4); let m=ri(z+1,10),n=ri(z+1,10); if(m===n) n=m+1; a=[z,m]; b=[z,n]; }
+      else if(t==='gleich'){ const f=properFrac([2,3,4,5]); const k=ri(2,4); a=f; b=[f[0]*k,f[1]*k]; if(Math.random()<.5) [a,b]=[b,a]; }
+      else { a=properFrac([2,3,4,5,6,8]); b=properFrac([3,4,5,6,9,10,12]); if(a[1]===b[1]) b=[b[0],b[1]===12?10:12]; if(b[0]>=b[1]) b=[b[1]-1,b[1]]; }
+      out.push({k:'cmp',a,b}); }
+    return out; },
+  plusminus(l){ const out=[];
+    const same=()=>{ const n=ri(4,12); const x=ri(1,n-2), y=ri(1,n-1-x); return Math.random()<.5?{k:'frac',op:'add',a:[x,n],b:[y,n]}:{k:'frac',op:'sub',a:[x+y,n],b:[y,n]}; };
+    const diff=()=>{ const pairs=l===2?[[2,4],[2,6],[3,6],[4,8],[2,3],[3,4],[2,5],[5,10]]:[[3,4],[4,6],[6,8],[2,7],[3,5],[4,5],[6,9],[4,10],[8,12],[5,6]];
+      let [n1,n2]=pk(pairs); if(Math.random()<.5) [n1,n2]=[n2,n1]; const a=[ri(1,n1-1),n1], b=[ri(1,n2-1),n2];
+      if(Math.random()<.5) return {k:'frac',op:'add',a,b};
+      return a[0]/a[1]>b[0]/b[1]?{k:'frac',op:'sub',a,b}:a[0]/a[1]<b[0]/b[1]?{k:'frac',op:'sub',a:b,b:a}:{k:'frac',op:'add',a,b}; };
+    if(l===1){ out.push(same(),same(),same()); const n=pk([2,3,4,5]); out.push({k:'frac',op:'tomixed',a:[n*ri(1,3)+ri(1,n-1),n]}); }
+    else if(l===2){ out.push(same(),diff(),diff()); const n=pk([3,4,5,6]); out.push({k:'frac',op:'toimp',w:ri(1,4),a:[ri(1,n-1),n]}); }
+    else out.push(diff(),diff(),diff(),diff());
+    return out; },
+  malgeteilt(l){ const out=[]; const f=()=>properFrac([2,3,4,5,6,7,8,9,10]);
+    if(l===1){ for(let i=0;i<2;i++) out.push({k:'frac',op:'mul',a:f(),b:ri(2,5)}); out.push({k:'frac',op:'rec',a:f()}); out.push({k:'frac',op:'mul',a:f(),b:f()}); }
+    else if(l===2){ out.push({k:'frac',op:'mul',a:f(),b:f()},{k:'frac',op:'mul',a:f(),b:f(),of:true},{k:'frac',op:'div',a:f(),b:ri(2,5)},{k:'frac',op:'div',a:f(),b:f()}); }
+    else { for(let i=0;i<2;i++) out.push({k:'frac',op:'mul',a:f(),b:f()}); for(let i=0;i<2;i++) out.push({k:'frac',op:'div',a:f(),b:f()}); }
+    return out; },
+  dezimal(l){ const out=[];
+    const dens=l===1?[2,10,100,4]:l===2?[4,5,20,25,50]:[8,20,25,40,50,4];
+    const mk=()=>{ for(;;){ const n=pk(dens), z=ri(1,n-1); if(gcd(z,n)===1||n===10||n===100) return [z,n]; } };
+    const dec=([z,n])=>{ const v=z/n; const f=100/n; const lit=parseFloat(z+'.'+n);
+      const h=Number.isInteger(f)?`Erweitere auf Hundertstel: {${z}/${n}} = {${z*f}/100}.`:`Teile ${z} : ${n} schriftlich.`;
+      return {k:'num',prompt:`{${z}/${n}}`,ans:v,wrongs:lit!==v?[[lit,'Der Bruchstrich ist kein Komma. '+h]]:[],hints:[h]}; };
+    const pct=([z,n])=>{ const p=z*100/n; const f=100/n;
+      const h=Number.isInteger(f)?`Erweitere mit ${f}: {${z}/${n}} = {${z*f}/100} = ${decFmt(p)} %.`:`Rechne zuerst die Dezimalzahl: ${z} : ${n} = ${decFmt(z/n)}. Dann mal 100.`;
+      return {k:'num',prompt:`{${z}/${n}}`,ans:p,suf:'%',wrongs:[[z/n,`${decFmt(z/n)} ist die Dezimalzahl. In Prozent: mal 100.`]],hints:[h]}; };
+    const back=()=>{ const [z,n]=mk(); const v=z/n; const r=red([z,n]); const pct=Math.random()<.5&&Number.isInteger(v*100);
+      const txt=pct?`${decFmt(v*100)} % =`:`${decFmt(v)} =`; const digits=(String(v).split('.')[1]||'').length;
+      const h=pct?`${decFmt(v*100)} % = {${Math.round(v*100)}/100}. Kürze dann.`:`${decFmt(v)} sind ${Math.round(v*10**digits)} ${digits===1?'Zehntel':digits===2?'Hundertstel':'Tausendstel'}. Kürze dann.`;
+      return {k:'frac',op:'given',pre:txt,ans:r,hints:[h]}; };
+    out.push(dec(mk()),dec(mk()),pct(mk()),back());
+    return out; },
+};
+const LVL_NAMES=['Leicht','Mittel','Knifflig'];
+let xRound=0;
+function buildMehr(page){
+  const host=document.getElementById('set-'+page); if(!host||!GEN[page]) return;
+  const box=el('div','mehr'); box.id='mehr-'+page;
+  const head=el('div','mehr-h');
+  head.append(el('div','','<h3>🔁 Übungsmaschine</h3><p>Immer wieder neue Aufgaben zu dieser Station. Sie zählen nicht zum Fortschritt – übe, so viel du willst.</p>'));
+  const ctl=el('div','mehr-ctl'); const pickBox=el('span','lvl-pick'); pickBox.setAttribute('role','group'); pickBox.setAttribute('aria-label','Schwierigkeit');
+  let lvl=1; const lb=[];
+  LVL_NAMES.forEach((n,i)=>{ const b=el('button','',n); b.type='button'; b.setAttribute('aria-pressed',i===0); b.onclick=()=>{ lvl=i+1; lb.forEach((x,j)=>x.setAttribute('aria-pressed',j===i)); fill(); }; lb.push(b); pickBox.append(b); });
+  const nb=el('button','btn','Neue Aufgaben'); nb.type='button';
+  ctl.append(pickBox,nb); head.append(ctl);
+  const serie=el('div','serie'); serie.setAttribute('aria-live','polite');
+  const grid=el('div','grid'+(page==='vergleich'||page==='bruch'?'':' wide'));
+  box.append(head,serie,grid);
+  host.after(box);
+  box._serie=0; box._serieEl=serie;
+  function fill(){
+    Object.keys(PARTS).filter(id=>id.startsWith('x-'+page+'-')).forEach(id=>delete PARTS[id]);
+    grid.innerHTML=''; xRound++;
+    GEN[page](lvl).forEach((raw,i)=>{ raw.lbl='abcdefgh'[i]+')'; raw.id=`x-${page}-${xRound}-${i}`; prepare(raw,'x',i); grid.append(card(raw,page)); });
+    wrapWords(grid);
+  }
+  nb.onclick=fill; fill();
+}
+function isExtra(c){ return String(c.id).startsWith('x-'); }
+function extraWin(c){
+  PARTS[c.id].box.classList.add('ok');
+  const box=PARTS[c.id].box.closest('.mehr'); if(!box||c._counted) return; c._counted=true;
+  box._serie++; const n=box._serie;
+  box._serieEl.textContent=n===1?'⭐ 1 Aufgabe richtig':`⭐ ${n} Aufgaben richtig`+(n%5===0?' – stark, weiter so!':'');
+  const open=[...box.querySelectorAll('.task')].filter(t=>!t.classList.contains('ok')).length;
+  if(!open) box._serieEl.textContent+=' · Alle gelöst! Tippe auf „Neue Aufgaben“.';
+}
+
 /* ---------- Reiter ---------- */
 const PAGES=['bruch','anteil','kuerzen','vergleich','plusminus','malgeteilt','dezimal'];
 function show(pg,scroll){
@@ -1110,7 +1219,7 @@ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=
 document.getElementById('reset').onclick=()=>{ document.getElementById('reset-confirm').hidden=false; };
 document.getElementById('reset-no').onclick=()=>{ document.getElementById('reset-confirm').hidden=true; };
 document.getElementById('reset-yes').onclick=()=>{
-  store={}; save(); for(const k in PARTS) delete PARTS[k];
+  store={}; save(); for(const k in PARTS) if(!k.startsWith('x-')) delete PARTS[k];
   document.querySelectorAll('[id^="set-"]').forEach(h=>h.innerHTML='');
   Object.keys(SETS).forEach(buildSet); document.querySelectorAll('[id^="set-"]').forEach(wrapWords); progress();
   document.getElementById('reset-confirm').hidden=true;
@@ -1118,6 +1227,7 @@ document.getElementById('reset-yes').onclick=()=>{
 
 Object.keys(SETS).forEach(buildSet);
 document.querySelectorAll('section.page').forEach(wrapWords);
+Object.keys(GEN).forEach(buildMehr);
 progress();
 let first=(location.hash||'').slice(1);
 if(!PAGES.includes(first)){ try{ first=localStorage.getItem(KEY+'-tab')||'bruch'; }catch(e){ first='bruch'; } }
