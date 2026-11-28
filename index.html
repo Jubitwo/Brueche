@@ -170,6 +170,7 @@ footer{margin-top:40px;color:var(--muted);font-size:.9rem;display:flex;gap:12px;
 
 
 
+
 <style id="lernoptik">
 /* ===== Lernoptik „Karoheft“ v1 – gemeinsame Gestaltung aller Lernseiten (Mathe & Physik) =====
    Farbe hat Bedeutung, auf jeder Seite gleich:
@@ -1357,7 +1358,7 @@ show(first,false);
     const v=String(r.value),f=fmt(r.value);
     // eigene Wertanzeige der Seite gleich aussehen lassen wie die Lernoptik-Anzeige
     const own=[...box.querySelectorAll('b,strong,span,output,em')].find(e=>!e.children.length&&[v,f].includes(e.textContent.trim().replace(/\s*(°|%|cm|mm|m|s|V|A|Ω|W|kg|g|N)$/,'')));
-    if(own){own.classList.add('lo-wert');return true;}
+    if(own){own.classList.add('lo-wert');r._loOwn=own;return true;}
     const t=(box.textContent||'').replace(/\s+/g,' ');return t.includes(v)||t.includes(f);};
   function enhance(r){
     if(r.dataset.lo||r.closest('[data-lo-aus]'))return; r.dataset.lo='1'; fill(r);
@@ -1365,8 +1366,11 @@ show(first,false);
     if(r.dataset.loSkala==='aus')return;
     const wrap=document.createElement('span');wrap.className='lo-regler';
     const zeile=document.createElement('span');zeile.className='lo-regler-zeile';
+    const has=showsValue(r);
     r.parentNode.insertBefore(wrap,r);zeile.appendChild(r);wrap.appendChild(zeile);
-    if(!showsValue(r)){const o=document.createElement('output');o.className='lo-wert';o.setAttribute('aria-hidden','true');
+    // eigene Wertanzeige der Seite direkt neben den Regler holen, wenn sie in der Nähe steht
+    const own=r._loOwn; if(own&&!own.contains(wrap)&&!own.querySelector('input')&&(own.parentNode===wrap.parentNode||own.parentNode===wrap.parentNode.parentNode))zeile.appendChild(own);
+    if(!has){const o=document.createElement('output');o.className='lo-wert';o.setAttribute('aria-hidden','true');
       const unit=r.dataset.einheit?' '+r.dataset.einheit:'';const up=()=>{o.textContent=fmt(r.value)+unit;};up();
       r.addEventListener('input',up);r.addEventListener('change',up);zeile.appendChild(o);}
     const sk=document.createElement('span');sk.className='lo-skala';sk.setAttribute('aria-hidden','true');
