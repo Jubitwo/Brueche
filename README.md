@@ -13,6 +13,7 @@ Interaktive Lernseite zu Brüchen – vom Bruchbegriff bis zu Rechenarten und Pr
 - Brüche verstehen, Anteile berechnen, erweitern, kürzen und vergleichen
 - Brüche addieren, subtrahieren, multiplizieren und dividieren
 - Brüche mit Dezimalzahlen und Prozenten verbinden
+- **Übungsmaschine** am Ende jeder Station: unbegrenzt neue Zufallsaufgaben in drei Stufen (Leicht, Mittel, Knifflig) – mit denselben Tipps und derselben Fehlererkennung wie die festen Übungen. Sie zählen nicht zum Fortschritt und werden nicht gespeichert.
 
 ## Lokal starten
 

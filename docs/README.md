@@ -14,6 +14,10 @@ Die Lernseite führt vom Bruchbegriff über Anteile und Rechenoperationen bis zu
 6. **Mal und Geteilt** – Multiplikation und Division.
 7. **Dezimalzahl und Prozent** – Hunderter-Feld.
 
+## Übungsmaschine
+
+Unter den festen Übungen jeder Station erzeugt die Übungsmaschine (`GEN` in `index.html`) beliebig viele neue Aufgaben in drei Stufen. Sie verwendet dieselben Aufgabentypen wie `SETS` und damit dieselben Tipps, typischen Fehler und Lösungshinweise. Ergebnisse dieser Aufgaben werden nicht gespeichert und zählen nicht zum Fortschrittsbalken.
+
 ## Datei und Start
 
 [index.html](../index.html) enthält Navigation, Erklärungen und Werkzeuge; lokal im aktuellen Browser öffnen.

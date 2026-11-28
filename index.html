@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Brüche von Anfang an</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Kalam:wght@400;700&display=swap">
 <style>html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <style>
 /* Layout: Heftseite auf Karopapier, eine Spalte, Kapitel als Reiter; Brüche als echte Bruch-Schreibweise mit Zähler über Nenner */
@@ -107,6 +105,17 @@ svg text{font-family:var(--f-body)}
 .set-intro{color:var(--muted);margin:4px 0 10px}
 .plain{background:var(--sun);color:var(--ink);border-radius:8px;padding:8px 12px;margin:6px 0 12px;max-width:70ch}
 .plain b{font-family:var(--f-display)}
+/* Übungsmaschine: unbegrenzt neue Aufgaben */
+.mehr{margin-top:34px;border:2px solid var(--blue);border-radius:10px;padding:14px 16px;background:var(--card)}
+.mehr-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.mehr-h h3{margin:0}
+.mehr-h p{margin:4px 0 0;color:var(--muted);max-width:60ch}
+.mehr-ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lvl-pick{display:inline-flex;border:1.5px solid var(--blue);border-radius:8px;overflow:hidden}
+.lvl-pick button{font:600 .9rem var(--f-display);background:transparent;color:var(--blue);border:none;padding:8px 12px;cursor:pointer}
+.lvl-pick button[aria-pressed="true"]{background:var(--blue);color:var(--paper)}
+.serie{font:700 .95rem var(--f-display);color:var(--ok);min-height:1.3em;margin-top:8px}
+.mehr .grid{margin-top:12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .grid.wide{grid-template-columns:1fr}
 .task{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
@@ -156,6 +165,121 @@ svg text{font-family:var(--f-body)}
 .next{display:flex;justify-content:flex-end;margin-top:28px}
 footer{margin-top:40px;color:var(--muted);font-size:.9rem;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+
+
+
+
+
+<style id="lernoptik">
+/* ===== Lernoptik „Karoheft“ v1 – gemeinsame Gestaltung aller Lernseiten (Mathe & Physik) =====
+   Farbe hat Bedeutung, auf jeder Seite gleich:
+   Blau   = das, was du veränderst (Regler, Eingabe, das passende Teil im Bild)
+   Orange = das, was sich dadurch ändert (Ergebnis, Textmarker)
+   Grün = richtig · Rot = noch nicht richtig · Gelb = Merke
+   Schrift: Lexend (für flüssiges Lesen entwickelt). */
+@font-face{font-family:"Lexend";src:url("lernoptik/lexend-regular.woff") format("woff");font-weight:300 449;font-display:swap}
+@font-face{font-family:"Lexend";src:url("lernoptik/lexend-medium.woff") format("woff");font-weight:450 599;font-display:swap}
+@font-face{font-family:"Lexend";src:url("lernoptik/lexend-bold.woff") format("woff");font-weight:600 900;font-display:swap}
+:root{
+  --lo-papier:#f5f8fc; --lo-karo:#dfe7f1; --lo-karte:#ffffff; --lo-tinte:#17212e; --lo-grau:#526173; --lo-linie:#c9d5e2;
+  --lo-blau:#1d5bd8; --lo-blau-hell:#e6eeff; --lo-orange:#e06d06; --lo-orange-hell:#fff0e0; --lo-marker:#ffd6a3;
+  --lo-gruen:#16804c; --lo-gruen-hell:#e1f3e9; --lo-rot:#c4322b; --lo-rot-hell:#fce8e5; --lo-gelb:#ffe27a; --lo-gelb-hell:#fff7d6;
+  --lo-schrift:"Lexend","Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --lo-r-klein:8px; --lo-r:14px;
+  --lo-karo-muster:linear-gradient(var(--lo-karo) 1px,transparent 1px),linear-gradient(90deg,var(--lo-karo) 1px,transparent 1px);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --lo-papier:#111821; --lo-karo:#1a2430; --lo-karte:#18212c; --lo-tinte:#e8eef5; --lo-grau:#9fb0c2; --lo-linie:#2d3b4b;
+  --lo-blau:#7aa7ff; --lo-blau-hell:#1a2a47; --lo-orange:#ffa24d; --lo-orange-hell:#3a2512; --lo-marker:#6b3e12;
+  --lo-gruen:#5fd39a; --lo-gruen-hell:#143223; --lo-rot:#ff8a7e; --lo-rot-hell:#3d1c19; --lo-gelb:#8a7420; --lo-gelb-hell:#2e2810;}}
+
+/* --- Schrift: eine Familie für alles, Zahlen gleich breit --- */
+body,button,input,select,textarea{font-family:var(--lo-schrift)}
+body{font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+
+/* --- Regler: blau, großer Griff, Wert groß daneben, Anfang und Ende darunter --- */
+.lo-regler{display:inline-flex!important;flex-direction:column;gap:2px;vertical-align:middle;min-width:min(220px,100%);max-width:100%}
+.lo-regler-zeile{display:flex!important;align-items:center;gap:10px}
+.lo-regler input[type=range]{flex:1 1 auto;min-width:120px;width:100%}
+.lo-wert{min-width:2.6em;padding:2px 9px!important;border-radius:999px!important;background:var(--lo-blau)!important;color:#fff!important;border:none!important;font:700 1rem/1.5 var(--lo-schrift)!important;text-align:center;white-space:nowrap;opacity:1!important}
+.lo-regler .lo-wert,.lo-wert{display:inline-block}
+label:has(.lo-regler){flex-wrap:wrap}
+.lo-skala>span{display:inline!important;margin:0!important;padding:0!important}
+.lo-skala{display:flex!important;justify-content:space-between;font-size:.78rem;color:var(--lo-grau);padding:0 4px;line-height:1.2}
+input[type=range]{-webkit-appearance:none;appearance:none;height:34px;background:transparent!important;border:none!important;box-shadow:none!important;padding:0!important;cursor:pointer;accent-color:var(--lo-blau);margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--lo-blau) var(--lo-fill,50%),var(--lo-linie) var(--lo-fill,50%))}
+input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:var(--lo-linie)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:99px;background:var(--lo-blau)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:#fff;border:4px solid var(--lo-blau);box-shadow:0 1px 3px rgba(23,33,46,.35)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid var(--lo-blau);box-shadow:0 1px 3px rgba(23,33,46,.35)}
+input[type=range]:focus-visible{outline:3px solid var(--lo-orange);outline-offset:3px;border-radius:8px}
+
+/* --- Eingabefelder: was du eintippst, ist blau umrandet --- */
+input[type=number],input[type=text],input:not([type]),select{border-color:var(--lo-linie)}
+input[type=number]:focus,input[type=text]:focus,input:not([type]):focus,select:focus{border-color:var(--lo-blau)!important;box-shadow:0 0 0 3px var(--lo-blau-hell);outline:none}
+:focus-visible{outline:3px solid var(--lo-orange);outline-offset:2px}
+[tabindex="-1"]:focus,[tabindex="-1"]:focus-visible{outline:none}
+
+/* --- Textmarker: was sich gerade geändert hat, leuchtet kurz orange auf --- */
+.lo-neu{animation:lo-marker 1.1s ease-out}
+@keyframes lo-marker{0%{background-color:var(--lo-marker);box-shadow:0 0 0 4px var(--lo-marker)}100%{background-color:transparent;box-shadow:0 0 0 4px transparent}}
+@media (prefers-reduced-motion:reduce){.lo-neu{animation:none;background-color:var(--lo-orange-hell)}}
+
+/* --- Bausteine, die jede Seite nutzen kann --- */
+.lo-merke{background:var(--lo-gelb-hell);border-left:6px solid var(--lo-gelb);border-radius:var(--lo-r-klein);padding:12px 16px}
+.lo-du{color:var(--lo-blau);font-weight:700}
+.lo-folge{color:var(--lo-orange);font-weight:700}
+
+/* --- Tabellen: auf dem Handy als Karten (Spaltenname über dem Wert) --- */
+@media (max-width:600px){
+  table.lo-stapel{min-width:0!important;width:100%}
+  table.lo-stapel thead{display:none}
+  table.lo-stapel tr{display:block;padding:8px 0;border-bottom:1px solid var(--lo-linie)}
+  table.lo-stapel td,table.lo-stapel th{display:block;border:none!important;padding:2px 0!important;text-align:left!important;width:auto!important}
+  table.lo-stapel td:first-child{font-weight:700;font-size:1.05em}
+  table.lo-stapel td:first-child::before{display:none!important}
+  table.lo-stapel td[data-label]::before{content:attr(data-label);display:block;font-size:.75rem;font-weight:500;color:var(--lo-grau)}
+}
+/* --- Druck: Farben behalten, Regler ausblenden --- */
+@media print{.lo-skala,.lo-wert{display:none}}
+</style>
+<style id="lernoptik-seite">
+/* Brüche: vorhandene Farben auf die Lernoptik abbilden (:not(#lo) gewinnt auch gegen den Dunkelmodus-Block) */
+:root:not(#lo){
+  --paper:var(--lo-papier); --grid:var(--lo-karo); --card:var(--lo-karte); --ink:var(--lo-tinte); --muted:var(--lo-grau);
+  --line:var(--lo-linie); --blue:var(--lo-blau); --blue-soft:var(--lo-blau-hell); --sun:var(--lo-gelb);
+  --pie:#f6a04d; --pie2:#7cc49a; --red:var(--lo-orange); --pencil:var(--lo-grau);
+  --ok:var(--lo-gruen); --ok-soft:var(--lo-gruen-hell); --bad:var(--lo-rot); --bad-soft:var(--lo-rot-hell);
+  --warn:#a35a00; --warn-soft:var(--lo-orange-hell);
+  --f-display:var(--lo-schrift); --f-body:var(--lo-schrift); --f-hand:var(--lo-schrift);
+}
+body{font-size:18px;line-height:1.6}
+/* Überschriften in Tinte – Blau nur für das, was man anfassen kann */
+h1,h2{color:var(--lo-tinte)}
+h1{letter-spacing:-.01em}
+.eyebrow{text-transform:none;letter-spacing:0;font-size:.9rem;font-weight:500}
+.set-h .no,.lbl{color:var(--lo-tinte)}
+/* Ergebnisse und Hervorhebungen: orange */
+.hl{color:var(--lo-orange)}
+.big{color:var(--lo-tinte)}
+/* Merke: gelb, ruhige Kante statt gestrichelt */
+.merke{border:none;border-left:6px solid var(--lo-gelb);background:var(--lo-gelb-hell);border-radius:8px}
+.merke .tag{position:static;display:inline-block;background:var(--lo-gelb);color:var(--lo-tinte);border-radius:6px;padding:1px 8px;margin-bottom:6px}
+.plain{background:var(--lo-gelb-hell);border-left:6px solid var(--lo-gelb)}
+.note{font-style:normal;font-size:1rem;color:var(--lo-grau);border-left-color:var(--lo-orange)}
+/* Plus/Minus-Knöpfe sind „du änderst“: kräftiger blau */
+.step{border-color:var(--lo-blau)}
+.step button{background:var(--lo-blau);color:#fff}
+.step b{color:var(--lo-blau);font-size:1.15rem}
+/* Interaktive Bilder heben sich als „Ausprobieren“ ab */
+.panel{border-radius:14px;border-color:var(--lo-linie)}
+.panel:has(input[type=range],.step,select){border-top:5px solid var(--lo-blau)}
+/* Aufgabenkarten etwas luftiger */
+.task{border-radius:12px;padding:14px 16px}
+.ans{border-width:2px}
+nav.tabs{border-bottom:2px solid var(--lo-linie)}
 </style>
 </head>
 <body>
@@ -934,12 +1058,12 @@ function finish(c,r,ins,fb,fin){
   if(c._tries>=2) html+='<div class="sol"><button class="link" type="button">Lösung zeigen</button></div>';
   fb.innerHTML=html; wrapWords(fb);
   const sb=fb.querySelector('.sol .link');
-  if(sb) sb.addEventListener('click',()=>{ fb.querySelector('.sol').innerHTML=`Lösung: <b>${solHtml(c)}</b>. Schreibe sie ab und überlege, wie man darauf kommt.`; if(store[c.id]!=='ok'){ store[c.id]='seen'; save(); } });
+  if(sb) sb.addEventListener('click',()=>{ fb.querySelector('.sol').innerHTML=`Lösung: <b>${solHtml(c)}</b>. Schreibe sie ab und überlege, wie man darauf kommt.`; if(store[c.id]!=='ok' && !isExtra(c)){ store[c.id]='seen'; save(); } });
 }
-function win(c){ store[c.id]='ok'; save(); refresh(c); progress(); }
+function win(c){ if(isExtra(c)){ extraWin(c); return; } store[c.id]='ok'; save(); refresh(c); progress(); }
 function refresh(c){ PARTS[c.id].box.classList.toggle('ok',store[c.id]==='ok'); }
 function progress(){
-  const ids=Object.keys(PARTS);
+  const ids=Object.keys(PARTS).filter(id=>!id.startsWith('x-'));
   document.querySelectorAll('.tab').forEach(t=>{ const mine=ids.filter(id=>pageOf[id]===t.dataset.tab); const ok=mine.filter(id=>store[id]==='ok').length;
     t.querySelector('.n').textContent=mine.length?`${ok}/${mine.length}`:''; t.classList.toggle('done',mine.length>0&&ok===mine.length); });
   const all=ids.filter(id=>store[id]==='ok').length;
@@ -1022,7 +1146,7 @@ document.getElementById('pizza-demo').innerHTML=pieSvg(3,4,{size:140})+'<span cl
 (function(){ let z=3,n=4; const up=()=>{
   document.getElementById('bw-z').textContent=z; document.getElementById('bw-n').textContent=n;
   document.getElementById('bw-pics').innerHTML=pieSvg(z,n,{size:130})+barSvg(z,n,{w:260,h:46});
-  document.getElementById('bw-txt').innerHTML=`${fr(z,n)} &nbsp;→&nbsp; Das Ganze hat <span class="hl">${n}</span> gleiche Teile. <span class="hl">${z}</span> davon sind gefärbt.`+(z===n?' Das ist ein Ganzes!':'');
+  document.getElementById('bw-txt').innerHTML=`${fr('<span class="lo-du">'+z+'</span>','<span class="lo-du">'+n+'</span>')} &nbsp;→&nbsp; Das Ganze hat <span class="lo-du">${n}</span> gleiche Teile. <span class="lo-du">${z}</span> davon sind <span class="lo-folge">gefärbt</span>.`+(z===n?' Das ist ein Ganzes!':'');
  };
  document.getElementById('bw-zm').onclick=()=>{ if(z>0){z--;up();} };
  document.getElementById('bw-zp').onclick=()=>{ if(z<n){z++;up();} };
@@ -1042,7 +1166,7 @@ document.getElementById('pizza-demo').innerHTML=pieSvg(3,4,{size:140})+'<span cl
       out2+=`<text x="4" y="${y+5}" font-size="13" fill="var(--muted)">${g+1}.</text>`;
       for(let i=0;i<per;i++){ out2+=`<circle cx="${30+i*(2*r+gap)+r}" cy="${y}" r="${r}" class="pc${g<z?' on':''}"/>`; } }
     svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.style.maxWidth=W+'px'; svg.innerHTML=out2;
-    out.innerHTML=`${fr(z,d)} von ${t}: &nbsp; ${t} : ${d} = ${per} &nbsp;→&nbsp; ${per} · ${z} = <span class="hl">${per*z}</span>`;
+    out.innerHTML=`${fr('<span class="lo-du">'+z+'</span>','<span class="lo-du">'+d+'</span>')} von <span class="lo-du">${t}</span>: &nbsp; ${t} : ${d} = ${per} &nbsp;→&nbsp; ${per} · ${z} = <span class="lo-folge">${per*z}</span>`;
   }
   T.onchange=()=>{fillD();fillZ();draw();}; D.onchange=()=>{fillZ();draw();}; Z.onchange=draw;
   D.value='4'; fillD(); Z.value='3'; fillZ(); Z.value='3'; draw();
@@ -1053,7 +1177,7 @@ document.getElementById('pizza-demo').innerHTML=pieSvg(3,4,{size:140})+'<span cl
   const S=document.getElementById('bl-f'), K=document.getElementById('bl-k');
   function up(){ const [a,b]=S.value.split('/').map(Number), k=+K.value; document.getElementById('bl-kv').textContent=k;
     document.getElementById('bl-pics').innerHTML='<div class="pics" style="flex-direction:column;align-items:flex-start;gap:8px">'+barSvg(a,b,{w:300,h:40})+barSvg(a*k,b*k,{w:300,h:40})+'</div>';
-    document.getElementById('bl-txt').innerHTML=k===1?`${fr(a,b)} &nbsp; (noch nicht geteilt)`:`${fr(a,b)} = ${fr(a+' · '+k,b+' · '+k)} = ${fr(a*k,b*k)} &nbsp; <small style="font-weight:400">Erweitert mit ${k}</small>`; }
+    document.getElementById('bl-txt').innerHTML=k===1?`${fr(a,b)} &nbsp; (noch nicht geteilt)`:`${fr(a,b)} = ${fr(a+' · <span class="lo-du">'+k+'</span>',b+' · <span class="lo-du">'+k+'</span>')} = ${fr('<span class="lo-folge">'+a*k+'</span>','<span class="lo-folge">'+b*k+'</span>')} &nbsp; <small style="font-weight:400">Erweitert mit <span class="lo-du">${k}</span></small>`; }
   S.onchange=up; K.oninput=up; up();
 })();
 
@@ -1075,7 +1199,7 @@ document.getElementById('pizza-demo').innerHTML=pieSvg(3,4,{size:140})+'<span cl
       `<foreignObject x="0" y="10" width="48" height="40"><div xmlns="http://www.w3.org/1999/xhtml" style="color:var(--ink);font:15px var(--f-body)">${fr(a[0],a[1])}</div></foreignObject>`+
       `<foreignObject x="0" y="70" width="48" height="40"><div xmlns="http://www.w3.org/1999/xhtml" style="color:var(--ink);font:15px var(--f-body)">${fr(b[0],b[1])}</div></foreignObject>`;
     const v=a[0]*b[1]-b[0]*a[1]; const s=v<0?'&lt;':v>0?'&gt;':'=';
-    document.getElementById('vs-txt').innerHTML=`${fr(a[0],a[1])} ${s} ${fr(b[0],b[1])}`;
+    document.getElementById('vs-txt').innerHTML=`${fr(a[0],a[1])} <span class="lo-folge" style="font-size:1.3em">${s}</span> ${fr(b[0],b[1])}`;
   }
   up();
 })();
@@ -1090,8 +1214,106 @@ document.getElementById('pm-demo3').innerHTML=pieSvg(4,4,{size:100})+pieSvg(3,4,
   function up(){ const [a,b]=S.value.split('/').map(Number); const k=Math.round(100*a/b); let o='';
     for(let i=0;i<100;i++){ const x=1+(i%10)*22, y=1+Math.floor(i/10)*22; o+=`<rect class="pc${i<k?' on':''}" x="${x}" y="${y}" width="22" height="22" style="stroke-width:1"/>`; }
     document.getElementById('hf-svg').innerHTML=o;
-    document.getElementById('hf-txt').innerHTML=`<div>${fr(a,b)} = ${fr(k,100)}</div><div>= ${decFmt(k/100)}</div><div>= ${k} %</div>`; }
+    document.getElementById('hf-txt').innerHTML=`<div><span class="lo-du">${fr(a,b)}</span> = <span class="lo-folge">${fr(k,100)}</span></div><div>= <span class="lo-folge">${decFmt(k/100)}</span></div><div>= <span class="lo-folge">${k} %</span></div>`; }
   S.onchange=up; up(); })();
+
+/* ---------- Übungsmaschine: neue Zufallsaufgaben je Station ----------
+   Nutzt dieselben Aufgabentypen wie die festen Übungen, also auch dieselben
+   Tipps und Fehlererkennungen. Zählt nicht zum Fortschritt, wird nicht gespeichert. */
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pk=a=>a[Math.floor(Math.random()*a.length)];
+const properFrac=(dens)=>{ const n=pk(dens); return [ri(1,n-1),n]; };
+const GEN={
+  bruch(l){ const out=[];
+    for(let i=0;i<2;i++){ const n=ri(2,l===1?6:l===2?10:12); out.push({k:'pick',shape:pk(['pie','bar']),p:[ri(1,n-1),n]}); }
+    for(let i=0;i<2;i++){ const d=pk(l===1?[2,3,4]:[2,3,4,5,6]), mul=l===1?1:pk(l===2?[1,2]:[2,3]); const m=d*mul;
+      if(m>12){ i--; continue; } out.push({k:'color',shape:m<=8&&Math.random()<.5?'pie':'bar',m,t:[ri(1,d-1),d]}); }
+    return out; },
+  anteil(l){ const out=[]; const units=['','€','kg','m','Schüler'];
+    for(let i=0;i<4;i++){ const n=pk(l===1?[2,3,4,5,10]:[3,4,5,6,8,10,12]); const z=l===1?(i<2?1:ri(1,n-1)):ri(2,n-1);
+      if(gcd(z,n)>1&&l>1){ i--; continue; }
+      const one=ri(l===1?2:3,l===3?25:12); const u=pk(units);
+      out.push({k:'part',a:[z,n],of:one*n,unit:u==='Schüler'?'':u}); }
+    return out; },
+  kuerzen(l){ const out=[]; const base=()=>{ for(;;){ const f=properFrac([2,3,4,5,6,7,8,9]); if(gcd(f[0],f[1])===1) return f; } };
+    const a=base(); out.push({k:'frac',op:'ext',a,f:ri(2,l===1?4:7)});
+    const b=base(), g=ri(2,l===1?4:8); out.push(Math.random()<.5?{k:'fill',a:b,given:'d',val:b[1]*g}:{k:'fill',a:b,given:'n',val:b[0]*g});
+    for(let i=0;i<2;i++){ const c=base(), k=l===1?pk([2,3,5]):l===2?ri(2,9):pk([6,8,12,15]); out.push({k:'frac',op:'red',a:[c[0]*k,c[1]*k]}); }
+    return out; },
+  vergleich(l){ const out=[];
+    for(let i=0;i<4;i++){ let a,b;
+      const t=l===1?pk(['nenner','zaehler']):l===2?pk(['nenner','zaehler','mix']):pk(['mix','mix','gleich']);
+      if(t==='nenner'){ const n=ri(3,12); let x=ri(1,n-1),y=ri(1,n-1); if(x===y) y=x===1?2:x-1; a=[x,n]; b=[y,n]; }
+      else if(t==='zaehler'){ const z=ri(1,4); let m=ri(z+1,10),n=ri(z+1,10); if(m===n) n=m+1; a=[z,m]; b=[z,n]; }
+      else if(t==='gleich'){ const f=properFrac([2,3,4,5]); const k=ri(2,4); a=f; b=[f[0]*k,f[1]*k]; if(Math.random()<.5) [a,b]=[b,a]; }
+      else { a=properFrac([2,3,4,5,6,8]); b=properFrac([3,4,5,6,9,10,12]); if(a[1]===b[1]) b=[b[0],b[1]===12?10:12]; if(b[0]>=b[1]) b=[b[1]-1,b[1]]; }
+      out.push({k:'cmp',a,b}); }
+    return out; },
+  plusminus(l){ const out=[];
+    const same=()=>{ const n=ri(4,12); const x=ri(1,n-2), y=ri(1,n-1-x); return Math.random()<.5?{k:'frac',op:'add',a:[x,n],b:[y,n]}:{k:'frac',op:'sub',a:[x+y,n],b:[y,n]}; };
+    const diff=()=>{ const pairs=l===2?[[2,4],[2,6],[3,6],[4,8],[2,3],[3,4],[2,5],[5,10]]:[[3,4],[4,6],[6,8],[2,7],[3,5],[4,5],[6,9],[4,10],[8,12],[5,6]];
+      let [n1,n2]=pk(pairs); if(Math.random()<.5) [n1,n2]=[n2,n1]; const a=[ri(1,n1-1),n1], b=[ri(1,n2-1),n2];
+      if(Math.random()<.5) return {k:'frac',op:'add',a,b};
+      return a[0]/a[1]>b[0]/b[1]?{k:'frac',op:'sub',a,b}:a[0]/a[1]<b[0]/b[1]?{k:'frac',op:'sub',a:b,b:a}:{k:'frac',op:'add',a,b}; };
+    if(l===1){ out.push(same(),same(),same()); const n=pk([2,3,4,5]); out.push({k:'frac',op:'tomixed',a:[n*ri(1,3)+ri(1,n-1),n]}); }
+    else if(l===2){ out.push(same(),diff(),diff()); const n=pk([3,4,5,6]); out.push({k:'frac',op:'toimp',w:ri(1,4),a:[ri(1,n-1),n]}); }
+    else out.push(diff(),diff(),diff(),diff());
+    return out; },
+  malgeteilt(l){ const out=[]; const f=()=>properFrac([2,3,4,5,6,7,8,9,10]);
+    if(l===1){ for(let i=0;i<2;i++) out.push({k:'frac',op:'mul',a:f(),b:ri(2,5)}); out.push({k:'frac',op:'rec',a:f()}); out.push({k:'frac',op:'mul',a:f(),b:f()}); }
+    else if(l===2){ out.push({k:'frac',op:'mul',a:f(),b:f()},{k:'frac',op:'mul',a:f(),b:f(),of:true},{k:'frac',op:'div',a:f(),b:ri(2,5)},{k:'frac',op:'div',a:f(),b:f()}); }
+    else { for(let i=0;i<2;i++) out.push({k:'frac',op:'mul',a:f(),b:f()}); for(let i=0;i<2;i++) out.push({k:'frac',op:'div',a:f(),b:f()}); }
+    return out; },
+  dezimal(l){ const out=[];
+    const dens=l===1?[2,10,100,4]:l===2?[4,5,20,25,50]:[8,20,25,40,50,4];
+    const mk=()=>{ for(;;){ const n=pk(dens), z=ri(1,n-1); if(gcd(z,n)===1||n===10||n===100) return [z,n]; } };
+    const dec=([z,n])=>{ const v=z/n; const f=100/n; const lit=parseFloat(z+'.'+n);
+      const h=Number.isInteger(f)?`Erweitere auf Hundertstel: {${z}/${n}} = {${z*f}/100}.`:`Teile ${z} : ${n} schriftlich.`;
+      return {k:'num',prompt:`{${z}/${n}}`,ans:v,wrongs:lit!==v?[[lit,'Der Bruchstrich ist kein Komma. '+h]]:[],hints:[h]}; };
+    const pct=([z,n])=>{ const p=z*100/n; const f=100/n;
+      const h=Number.isInteger(f)?`Erweitere mit ${f}: {${z}/${n}} = {${z*f}/100} = ${decFmt(p)} %.`:`Rechne zuerst die Dezimalzahl: ${z} : ${n} = ${decFmt(z/n)}. Dann mal 100.`;
+      return {k:'num',prompt:`{${z}/${n}}`,ans:p,suf:'%',wrongs:[[z/n,`${decFmt(z/n)} ist die Dezimalzahl. In Prozent: mal 100.`]],hints:[h]}; };
+    const back=()=>{ const [z,n]=mk(); const v=z/n; const r=red([z,n]); const pct=Math.random()<.5&&Number.isInteger(v*100);
+      const txt=pct?`${decFmt(v*100)} % =`:`${decFmt(v)} =`; const digits=(String(v).split('.')[1]||'').length;
+      const h=pct?`${decFmt(v*100)} % = {${Math.round(v*100)}/100}. Kürze dann.`:`${decFmt(v)} sind ${Math.round(v*10**digits)} ${digits===1?'Zehntel':digits===2?'Hundertstel':'Tausendstel'}. Kürze dann.`;
+      return {k:'frac',op:'given',pre:txt,ans:r,hints:[h]}; };
+    out.push(dec(mk()),dec(mk()),pct(mk()),back());
+    return out; },
+};
+const LVL_NAMES=['Leicht','Mittel','Knifflig'];
+let xRound=0;
+function buildMehr(page){
+  const host=document.getElementById('set-'+page); if(!host||!GEN[page]) return;
+  const box=el('div','mehr'); box.id='mehr-'+page;
+  const head=el('div','mehr-h');
+  head.append(el('div','','<h3>🔁 Übungsmaschine</h3><p>Immer wieder neue Aufgaben zu dieser Station. Sie zählen nicht zum Fortschritt – übe, so viel du willst.</p>'));
+  const ctl=el('div','mehr-ctl'); const pickBox=el('span','lvl-pick'); pickBox.setAttribute('role','group'); pickBox.setAttribute('aria-label','Schwierigkeit');
+  let lvl=1; const lb=[];
+  LVL_NAMES.forEach((n,i)=>{ const b=el('button','',n); b.type='button'; b.setAttribute('aria-pressed',i===0); b.onclick=()=>{ lvl=i+1; lb.forEach((x,j)=>x.setAttribute('aria-pressed',j===i)); fill(); }; lb.push(b); pickBox.append(b); });
+  const nb=el('button','btn','Neue Aufgaben'); nb.type='button';
+  ctl.append(pickBox,nb); head.append(ctl);
+  const serie=el('div','serie'); serie.setAttribute('aria-live','polite');
+  const grid=el('div','grid'+(page==='vergleich'||page==='bruch'?'':' wide'));
+  box.append(head,serie,grid);
+  host.after(box);
+  box._serie=0; box._serieEl=serie;
+  function fill(){
+    Object.keys(PARTS).filter(id=>id.startsWith('x-'+page+'-')).forEach(id=>delete PARTS[id]);
+    grid.innerHTML=''; xRound++;
+    GEN[page](lvl).forEach((raw,i)=>{ raw.lbl='abcdefgh'[i]+')'; raw.id=`x-${page}-${xRound}-${i}`; prepare(raw,'x',i); grid.append(card(raw,page)); });
+    wrapWords(grid);
+  }
+  nb.onclick=fill; fill();
+}
+function isExtra(c){ return String(c.id).startsWith('x-'); }
+function extraWin(c){
+  PARTS[c.id].box.classList.add('ok');
+  const box=PARTS[c.id].box.closest('.mehr'); if(!box||c._counted) return; c._counted=true;
+  box._serie++; const n=box._serie;
+  box._serieEl.textContent=n===1?'⭐ 1 Aufgabe richtig':`⭐ ${n} Aufgaben richtig`+(n%5===0?' – stark, weiter so!':'');
+  const open=[...box.querySelectorAll('.task')].filter(t=>!t.classList.contains('ok')).length;
+  if(!open) box._serieEl.textContent+=' · Alle gelöst! Tippe auf „Neue Aufgaben“.';
+}
 
 /* ---------- Reiter ---------- */
 const PAGES=['bruch','anteil','kuerzen','vergleich','plusminus','malgeteilt','dezimal'];
@@ -1110,7 +1332,7 @@ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=
 document.getElementById('reset').onclick=()=>{ document.getElementById('reset-confirm').hidden=false; };
 document.getElementById('reset-no').onclick=()=>{ document.getElementById('reset-confirm').hidden=true; };
 document.getElementById('reset-yes').onclick=()=>{
-  store={}; save(); for(const k in PARTS) delete PARTS[k];
+  store={}; save(); for(const k in PARTS) if(!k.startsWith('x-')) delete PARTS[k];
   document.querySelectorAll('[id^="set-"]').forEach(h=>h.innerHTML='');
   Object.keys(SETS).forEach(buildSet); document.querySelectorAll('[id^="set-"]').forEach(wrapWords); progress();
   document.getElementById('reset-confirm').hidden=true;
@@ -1118,11 +1340,87 @@ document.getElementById('reset-yes').onclick=()=>{
 
 Object.keys(SETS).forEach(buildSet);
 document.querySelectorAll('section.page').forEach(wrapWords);
+Object.keys(GEN).forEach(buildMehr);
 progress();
 let first=(location.hash||'').slice(1);
 if(!PAGES.includes(first)){ try{ first=localStorage.getItem(KEY+'-tab')||'bruch'; }catch(e){ first='bruch'; } }
 show(first,false);
 </script>
 
+<script id="lernoptik-js">
+/* ===== Lernoptik „Karoheft“ v1 – Verhalten =====
+   1. Jeder Schieberegler zeigt seinen Wert (falls die Seite ihn nicht schon daneben anzeigt)
+      und Anfang/Ende darunter; die Spur füllt sich blau bis zum Griff.
+   2. Was sich nach einer Eingabe ändert (Ergebnisse mit aria-live oder data-lo-ergebnis),
+      leuchtet kurz orange auf – so sieht man, was der Regler bewirkt. */
+(function(){
+  if(window.__lernoptik) return; window.__lernoptik=true;
+  const fmt=v=>{const n=Number(v);return Number.isFinite(n)?n.toLocaleString('de-DE',{maximumFractionDigits:3}).replace(/^-/,'−'):String(v);};
+  const fill=r=>{const min=+r.min||0,max=r.max===''?100:+r.max,v=+r.value;r.style.setProperty('--lo-fill',(max>min?(v-min)/(max-min)*100:0)+'%');};
+  // Zeigt die Seite den Wert schon in der Nähe an? Dann keine zweite Anzeige.
+  const showsValue=r=>{const box=r.closest('label')||r.parentElement;if(!box)return false;
+    const v=String(r.value),f=fmt(r.value);
+    // eigene Wertanzeige der Seite gleich aussehen lassen wie die Lernoptik-Anzeige
+    const own=[...box.querySelectorAll('b,strong,span,output,em')].find(e=>!e.children.length&&[v,f].includes(e.textContent.trim().replace(/\s*(°|%|cm|mm|m|s|V|A|Ω|W|kg|g|N)$/,'')));
+    if(own){own.classList.add('lo-wert');r._loOwn=own;return true;}
+    const t=(box.textContent||'').replace(/\s+/g,' ');return t.includes(v)||t.includes(f);};
+  function enhance(r){
+    if(r.dataset.lo||r.closest('[data-lo-aus]'))return; r.dataset.lo='1'; fill(r);
+    r.addEventListener('input',()=>fill(r));
+    if(r.dataset.loSkala==='aus')return;
+    const wrap=document.createElement('span');wrap.className='lo-regler';
+    const zeile=document.createElement('span');zeile.className='lo-regler-zeile';
+    const has=showsValue(r);
+    r.parentNode.insertBefore(wrap,r);zeile.appendChild(r);wrap.appendChild(zeile);
+    // eigene Wertanzeige der Seite direkt neben den Regler holen, wenn sie in der Nähe steht
+    const own=r._loOwn; if(own&&!own.contains(wrap)&&!own.querySelector('input')&&(own.parentNode===wrap.parentNode||own.parentNode===wrap.parentNode.parentNode))zeile.appendChild(own);
+    if(!has){const o=document.createElement('output');o.className='lo-wert';o.setAttribute('aria-hidden','true');
+      const unit=r.dataset.einheit?' '+r.dataset.einheit:'';const up=()=>{o.textContent=fmt(r.value)+unit;};up();
+      r.addEventListener('input',up);r.addEventListener('change',up);zeile.appendChild(o);}
+    const sk=document.createElement('span');sk.className='lo-skala';sk.setAttribute('aria-hidden','true');
+    const u=r.dataset.einheit?' '+r.dataset.einheit:'';
+    sk.innerHTML=`<span>${fmt(r.min||0)}${u}</span><span>${fmt(r.max===''?100:r.max)}${u}</span>`;wrap.appendChild(sk);
+    // Wenn die Seite den Wert per Skript setzt, Füllung nachziehen
+    const desc=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+    try{Object.defineProperty(r,'value',{get(){return desc.get.call(this);},set(v){desc.set.call(this,v);fill(this);const o=zeile.querySelector('.lo-wert');if(o)o.textContent=fmt(v)+u;},configurable:true});}catch(e){}
+  }
+  const scan=root=>{(root.querySelectorAll?root:document).querySelectorAll('input[type=range]').forEach(enhance);};
+  // Textmarker für Ergebnisse
+  const BOX='[data-lo-box],.panel,.card,.station,.labor,.stage,.model,.modell,.box,section,article,details,fieldset';
+  let pending=null;
+  function mark(src){
+    const box=src.closest(BOX)||document.body;
+    const targets=[...box.querySelectorAll('[aria-live],[data-lo-ergebnis],output:not(.lo-wert)')].filter(e=>e.offsetParent!==null&&!e.contains(src)&&e.textContent.trim()&&e.textContent.length<400&&!e.querySelector('section,article,h1,h2,h3,.lab,.panel,input,button'));
+    targets.slice(0,4).forEach(e=>{if(e.dataset.loText===e.textContent)return;e.dataset.loText=e.textContent;e.classList.remove('lo-neu');void e.offsetWidth;e.classList.add('lo-neu');});
+  }
+  function onEdit(e){const t=e.target;if(!(t instanceof HTMLElement))return;
+    if(!t.matches('input[type=range],input[type=number],select,input[type=checkbox],input[type=radio]'))return;
+    clearTimeout(pending);pending=setTimeout(()=>mark(t),120);}
+  function remember(){document.querySelectorAll('[aria-live],[data-lo-ergebnis]').forEach(e=>{e.dataset.loText=e.textContent;});}
+  // Breite Tabellen auf dem Handy als Karten stapeln (Spaltenname über jedem Wert)
+  function stack(){document.querySelectorAll('table').forEach(t=>{if(t.dataset.loTab||t.closest('[data-lo-aus]'))return;
+    const th=[...t.querySelectorAll('thead th')].map(x=>x.textContent.trim());if(th.length<2)return;t.dataset.loTab='1';
+    t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>{if(th[i]&&!td.hasAttribute('data-label'))td.setAttribute('data-label',th[i]);}));
+    t.classList.add('lo-stapel');});}
+  function start(){scan(document);remember();stack();
+    document.addEventListener('input',onEdit,true);document.addEventListener('change',onEdit,true);
+    new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches&&n.matches('input[type=range]'))enhance(n);else if(n.querySelector&&n.querySelector('input[type=range]'))scan(n);}})
+      .observe(document.body,{childList:true,subtree:true});}
+  // Werkzeug für Seiten: färbt in einem Ergebnistext eingestellte Zahlen blau und das Ergebnis nach dem letzten = orange
+  function faerbe(el,werte){if(!el)return;const set=new Set((werte||[]).map(v=>fmt(v)).concat((werte||[]).map(String)));
+    const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest('.lo-du,.lo-folge,svg')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+    const nodes=[];while(tw.nextNode())nodes.push(tw.currentNode);
+    let before='';// Text vor dem aktuellen Knoten (für = über Knotengrenzen hinweg)
+    nodes.forEach(n=>{const t=n.nodeValue;const parts=[];let last=0;const re=/[−-]?\d+(?:[.,]\d+)*/g;let m;
+      while((m=re.exec(t))){const pre=t[m.index-1]||'';if(/[A-Za-zÄÖÜäöüß_/^²³]/.test(pre))continue;
+        const ctx=(before+t.slice(0,m.index)).replace(/\s+$/,'');const isRes=/[=≈]$/.test(ctx);const isDu=set.has(m[0])||set.has(m[0].replace('−','-'));
+        const cls=isRes&&!isDu?'lo-folge':isDu?'lo-du':null;if(!cls)continue;
+        parts.push(document.createTextNode(t.slice(last,m.index)));const sp=document.createElement('span');sp.className=cls;sp.textContent=m[0];parts.push(sp);last=m.index+m[0].length;}
+      before=(before+t).slice(-20);
+      if(!parts.length)return;parts.push(document.createTextNode(t.slice(last)));const f=document.createDocumentFragment();parts.forEach(x=>f.appendChild(x));n.parentNode.replaceChild(f,n);});}
+  window.Lernoptik={faerbe,fmt};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
 </body>
 </html>
